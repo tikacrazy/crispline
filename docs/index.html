@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crispline: Sharp HiDPI text on external displays</title>
+<meta name="description" content="Crispline is a free, open-source macOS menu bar app that turns on HiDPI at any size for external displays on Apple Silicon Macs.">
+<meta property="og:title" content="Crispline">
+<meta property="og:description" content="Crispline is a free, open-source macOS menu bar app that turns on HiDPI at any size for external displays on Apple Silicon Macs.">
+<meta property="og:image" content="https://tikacrazy.github.io/crispline/screenshot.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#0b0d12; --card:#151922; --line:#232838; --text:#e7e9ee; --muted:#9aa1b2; --accent:#2563EB; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f7f8fb; --card:#ffffff; --line:#e3e6ee; --text:#151821; --muted:#5b6274; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 24px; }
+  header { text-align:center; padding:72px 0 40px; }
+  header img.icon { width:112px; height:112px; }
+  h1 { font-size:44px; margin:12px 0 4px; letter-spacing:-0.02em; }
+  .tagline { font-size:20px; color:var(--muted); margin:0 auto 28px; max-width:620px; }
+  .buttons { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:12px 22px; border-radius:12px; font-weight:600; border:1px solid var(--line); color:var(--text); background:var(--card); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn:hover { text-decoration:none; filter:brightness(1.08); }
+  .meta { color:var(--muted); font-size:14px; margin-top:14px; }
+  .shot { margin:24px auto 56px; text-align:center; }
+  .shot img { max-width:100%; border-radius:14px; border:1px solid var(--line); box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  h2 { font-size:26px; margin:48px 0 18px; text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .steps { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px 28px; }
+  .steps li { margin:12px 0; }
+  code { background:rgba(127,127,127,.15); padding:2px 6px; border-radius:6px; font-size:14px; }
+  pre { background:rgba(127,127,127,.12); padding:12px 16px; border-radius:10px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  .note { color:var(--muted); font-size:15px; text-align:center; max-width:680px; margin:16px auto 0; }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:56px 0 40px; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img class="icon" src="icon.png" alt="Crispline icon">
+  <h1>Crispline</h1>
+  <p class="tagline">Sharp HiDPI text on external displays. Pick any "looks like" size on your Apple Silicon Mac, free and open source.</p>
+  <div class="buttons">
+    <a class="btn primary" href="https://github.com/tikacrazy/crispline/releases/latest">⬇️ Download for macOS</a>
+    <a class="btn" href="https://github.com/tikacrazy/crispline">View on GitHub</a>
+  </div>
+  <p class="meta">Free and open source (MIT) · macOS 14 or later · Apple Silicon</p>
+</header>
+
+<div class="wrap shot"><img src="screenshot.png" alt="Crispline menu: pick a HiDPI size for an external display (illustration)"></div>
+
+<main class="wrap">
+  <h2>Features</h2>
+  <div class="grid">
+    <div class="card"><h3>🔍 HiDPI at any size</h3><p>Choose from about ten sizes per display, with the text size shown for each.</p></div>
+    <div class="card"><h3>🛟 Safe to try</h3><p>Goes back after 15 seconds unless you click Keep, so a black screen fixes itself.</p></div>
+    <div class="card"><h3>💾 Remembers each display</h3><p>Turned back on when you plug the display in, wake the Mac or log in.</p></div>
+    <div class="card"><h3>🔌 Clean unplugging</h3><p>The virtual display disappears with the real one, so windows never get stuck.</p></div>
+    <div class="card"><h3>↩️ Quit to undo</h3><p>Quitting Crispline puts every display back to normal.</p></div>
+    <div class="card"><h3>🪶 Tiny and native</h3><p>Plain Objective-C in the menu bar. No permissions needed.</p></div>
+  </div>
+
+  <h2>Install</h2>
+  <ol class="steps">
+    <li>Download <code>Crispline-x.y.z.zip</code> from the <a href="https://github.com/tikacrazy/crispline/releases/latest">latest release</a> and unzip it.</li>
+    <li>Move <b>Crispline.app</b> to your <b>Applications</b> folder and open it.</li>
+    <li>Crispline is free and not notarized by Apple, so macOS may say it can't verify the developer the first time. Open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>, or run:
+      <pre><code>xattr -dr com.apple.quarantine /Applications/Crispline.app</code></pre></li>
+    <li>Click the display icon in the menu bar and pick a size under your external display. Click <b>Keep</b> when asked.</li>
+  </ol>
+  <p class="note">Crispline runs entirely on your Mac and collects no data. Its only network request is a daily update check to GitHub, which you can turn off. It uses a private Apple API that a future macOS could change; see the README for details.</p>
+</main>
+
+<footer class="wrap">
+  Sister apps: <a href="https://tikacrazy.github.io/taskline/">Taskline</a>, a Windows-style taskbar, and <a href="https://tikacrazy.github.io/menuline/">Menuline</a>, which hides menu bar icons.<br>
+  Made by <a href="https://github.com/tikacrazy">Tika Crazy</a> · <a href="https://github.com/tikacrazy/crispline/issues">Report a bug</a> · <a href="https://github.com/tikacrazy/crispline/blob/main/CHANGELOG.md">What's new</a>
+  <br><small>Apple, Mac and Retina are trademarks of Apple Inc. Crispline is not affiliated with Apple.</small>
+</footer>
+</body>
+</html>
