@@ -150,7 +150,7 @@ build.sh, Makefile    Build without Xcode
 
 Issues and pull requests are welcome, especially reports of which displays and macOS versions work. The non-English translations other than Vietnamese were machine-assisted, so corrections from native speakers are very welcome.
 
-To release a new version, add a section to `CHANGELOG.md` and run `scripts/release.sh 1.2.0`, then push the commit and tag. GitHub Actions builds the app and publishes the release.
+To release a new version, add a section to `CHANGELOG.md` and run `scripts/release.sh 1.2.0 --publish`. It builds the app on your Mac, then pushes and creates the GitHub release (with the [GitHub CLI](https://cli.github.com)).
 
 ## 🧠 How it was built
 
