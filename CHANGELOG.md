@@ -6,6 +6,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Added
 - Brightness slider for each external display in the menu, and a contrast slider when the display supports it. Uses DDC/CI to change the display's real backlight.
 - Software dimming for displays that don't accept DDC/CI commands (often on a Mac's built-in HDMI port).
