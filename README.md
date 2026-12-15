@@ -60,6 +60,7 @@ It is written in plain Objective-C and AppKit and stays in the menu bar.
    ```bash
    xattr -dr com.apple.quarantine /Applications/Crispline.app
    ```
+   Stuck? The [step-by-step guide](https://github.com/tikacrazy/tikacrazy/blob/main/help/install-mac-apps.md) ([Tiếng Việt](https://github.com/tikacrazy/tikacrazy/blob/main/help/install-mac-apps.vi.md)) explains every message macOS shows, and why it may ask for your password.
 
 On first launch Crispline turns on **Launch at Login** so your displays stay sharp after a restart. You can turn this off in the menu or in Settings.
 
