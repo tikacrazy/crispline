@@ -3,6 +3,10 @@
 #import "Localization.h"
 #import "SettingsWindowController.h"
 #import "UpdateChecker.h"
+#import "DisplayBrightness.h"
+#import "BrightnessUI.h"
+#import "HotkeyManager.h"
+#import <Carbon/Carbon.h>
 #import <ServiceManagement/ServiceManagement.h>
 #import <os/log.h>
 
@@ -12,6 +16,9 @@
 static NSString * const kSavedSizesKey = @"CrisplineSavedSizes";
 static NSString * const kDidSetupLoginKey = @"CrisplineDidSetupLoginItem";
 NSString * const CrisplineCheckForUpdatesKey = @"CrisplineCheckForUpdatesAutomatically";
+NSString * const CrisplineBrightnessShortcutsKey = @"CrisplineBrightnessShortcuts";
+NSString * const CrisplinePrefsDidChangeNotification = @"CrisplinePrefsDidChange";
+static const NSInteger kBrightnessStep = 10;
 static const NSTimeInterval kConfirmSeconds = 15;
 
 @interface AppDelegate () <NSMenuDelegate> {
@@ -40,7 +47,7 @@ static void DisplayReconfigured(CGDirectDisplayID display, CGDisplayChangeSummar
         if (other.processIdentifier != myPid && !other.isTerminated) { [NSApp terminate:nil]; return; }
     }
 
-    [[NSUserDefaults standardUserDefaults] registerDefaults:@{CrisplineCheckForUpdatesKey: @YES}];
+    [[NSUserDefaults standardUserDefaults] registerDefaults:@{CrisplineCheckForUpdatesKey: @YES, CrisplineBrightnessShortcutsKey: @YES}];
     _managers = [NSMutableDictionary dictionary];
 
     _statusItem = [[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
@@ -60,7 +67,11 @@ static void DisplayReconfigured(CGDirectDisplayID display, CGDisplayChangeSummar
                                                              name:NSWorkspaceScreensDidWakeNotification object:nil];
 
     [self setupLoginItemOnFirstRun];
+    [[DisplayBrightness shared] reapplySoftwareDimming];
     [self syncDisplays];
+    [self registerShortcuts];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(registerShortcuts)
+                                                 name:CrisplinePrefsDidChangeNotification object:nil];
 
     _updateChecker = [[UpdateChecker alloc] initWithRepository:@"tikacrazy/crispline" defaultsPrefix:@"Crispline"];
     __weak AppDelegate *weakSelf = self;
@@ -74,6 +85,7 @@ static void DisplayReconfigured(CGDirectDisplayID display, CGDisplayChangeSummar
     CGDisplayRemoveReconfigurationCallback(DisplayReconfigured, (__bridge void *)self);
     for (HiDPIManager *m in _managers.allValues) [m disable];
     [_managers removeAllObjects];
+    [[DisplayBrightness shared] restoreAllSoftwareDimming];
 }
 
 #pragma mark - Keeping displays in sync
@@ -90,6 +102,10 @@ static void DisplayReconfigured(CGDirectDisplayID display, CGDisplayChangeSummar
 }
 
 - (void)syncDisplays {
+    // macOS resets color tables when displays change, so software dimming is applied again.
+    [[DisplayBrightness shared] refreshDisplays];
+    [[DisplayBrightness shared] reapplySoftwareDimming];
+
     NSDictionary *saved = [[NSUserDefaults standardUserDefaults] dictionaryForKey:kSavedSizesKey] ?: @{};
     NSMutableDictionary<NSString *, NSNumber *> *online = [NSMutableDictionary dictionary];
     for (NSNumber *d in [HiDPIManager physicalDisplays]) online[[HiDPIManager keyForDisplay:d.unsignedIntValue]] = d;
@@ -140,6 +156,8 @@ static void DisplayReconfigured(CGDirectDisplayID display, CGDisplayChangeSummar
         header.attributedTitle = [[NSAttributedString alloc] initWithString:header.title
                                                                  attributes:@{NSFontAttributeName: [NSFont boldSystemFontOfSize:13]}];
         [menu addItem:header];
+        [self addBrightnessItemsForDisplay:d toMenu:menu];
+        [menu addItem:[self captionItem:L(@"Sharp text (HiDPI)")]];
 
         NSMenuItem *off = [[NSMenuItem alloc] initWithTitle:L(@"Off (macOS default)") action:@selector(onTurnOff:) keyEquivalent:@""];
         off.target = self;
@@ -176,6 +194,90 @@ static void DisplayReconfigured(CGDirectDisplayID display, CGDisplayChangeSummar
     [menu addItem:about];
     [menu addItem:[NSMenuItem separatorItem]];
     [menu addItem:[[NSMenuItem alloc] initWithTitle:L(@"Quit Crispline") action:@selector(terminate:) keyEquivalent:@"q"]];
+}
+
+- (NSMenuItem *)captionItem:(NSString *)title {
+    NSMenuItem *i = [self disabledItem:title];
+    i.attributedTitle = [[NSAttributedString alloc] initWithString:title attributes:@{
+        NSFontAttributeName: [NSFont systemFontOfSize:11 weight:NSFontWeightMedium],
+        NSForegroundColorAttributeName: [NSColor secondaryLabelColor],
+    }];
+    return i;
+}
+
+/// Brightness (and contrast, when the display supports it) sliders. Values are read in the background.
+- (void)addBrightnessItemsForDisplay:(CGDirectDisplayID)d toMenu:(NSMenu *)menu {
+    DisplayBrightness *db = [DisplayBrightness shared];
+    BrightnessSliderView *brightness = [[BrightnessSliderView alloc] initWithSymbol:@"sun.max" title:L(@"Brightness") onChange:^(NSInteger v) {
+        [db setBrightness:v forDisplay:d];
+    }];
+    BrightnessSliderView *contrast = [[BrightnessSliderView alloc] initWithSymbol:@"circle.lefthalf.filled" title:L(@"Contrast") onChange:^(NSInteger v) {
+        [db setContrast:v forDisplay:d];
+    }];
+    NSMenuItem *bItem = [[NSMenuItem alloc] init];
+    bItem.view = brightness;
+    NSMenuItem *cItem = [[NSMenuItem alloc] init];
+    cItem.view = contrast;
+    NSMenuItem *note = [self captionItem:L(@"Dimmed in software: this display doesn't accept brightness commands")];
+    note.hidden = YES;
+
+    void (^update)(void) = ^{
+        brightness.value = [db brightnessForDisplay:d];
+        NSInteger c = [db contrastForDisplay:d];
+        contrast.value = c;
+        cItem.hidden = c < 0;
+        note.hidden = [db methodForDisplay:d] != BrightnessMethodSoftware;
+    };
+    update();
+    cItem.hidden = YES;
+    [menu addItem:bItem];
+    [menu addItem:cItem];
+    [menu addItem:note];
+    [db loadDisplay:d completion:update];
+}
+
+#pragma mark - Brightness shortcuts
+
+- (void)registerShortcuts {
+    HotkeyManager *hk = [HotkeyManager shared];
+    [hk unregisterAll];
+    if (![[NSUserDefaults standardUserDefaults] boolForKey:CrisplineBrightnessShortcutsKey]) return;
+    NSEventModifierFlags mods = NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagCommand;
+    __weak AppDelegate *weakSelf = self;
+    [hk registerKeyCode:kVK_UpArrow modifiers:mods handler:^{ [weakSelf stepBrightness:+kBrightnessStep]; }];
+    [hk registerKeyCode:kVK_DownArrow modifiers:mods handler:^{ [weakSelf stepBrightness:-kBrightnessStep]; }];
+}
+
+/// The external display under the pointer (the real one, also when HiDPI shows a virtual display there).
+- (CGDirectDisplayID)displayUnderPointer:(NSScreen **)outScreen {
+    NSPoint p = [NSEvent mouseLocation];
+    for (NSScreen *screen in NSScreen.screens) {
+        if (!NSMouseInRect(p, screen.frame, NO)) continue;
+        CGDirectDisplayID d = [screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue];
+        if (outScreen) *outScreen = screen;
+        for (HiDPIManager *m in _managers.allValues) {
+            if (m.virtualID == d) return m.physicalID;
+        }
+        return d;
+    }
+    return kCGNullDirectDisplay;
+}
+
+- (void)stepBrightness:(NSInteger)delta {
+    NSScreen *screen = nil;
+    CGDirectDisplayID d = [self displayUnderPointer:&screen];
+    if (d == kCGNullDirectDisplay || CGDisplayIsBuiltin(d)) { NSBeep(); return; }
+    DisplayBrightness *db = [DisplayBrightness shared];
+    void (^apply)(void) = ^{
+        NSInteger current = [db brightnessForDisplay:d];
+        if (current < 0) current = 50;
+        NSInteger next = MAX(0, MIN(100, (current + delta) / kBrightnessStep * kBrightnessStep));
+        if (next == current) next = MAX(0, MIN(100, current + delta));
+        [db setBrightness:next forDisplay:d];
+        [BrightnessHUD showLevel:next software:[db methodForDisplay:d] == BrightnessMethodSoftware onScreen:screen];
+    };
+    if ([db methodForDisplay:d] == BrightnessMethodUnknown) [db loadDisplay:d completion:apply];
+    else apply();
 }
 
 - (NSMenuItem *)disabledItem:(NSString *)title {

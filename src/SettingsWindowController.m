@@ -5,6 +5,8 @@
 #import <ServiceManagement/ServiceManagement.h>
 
 extern NSString * const CrisplineCheckForUpdatesKey;
+extern NSString * const CrisplineBrightnessShortcutsKey;
+extern NSString * const CrisplinePrefsDidChangeNotification;
 
 @interface SettingsWindowController () <NSWindowDelegate>
 @end
@@ -12,6 +14,7 @@ extern NSString * const CrisplineCheckForUpdatesKey;
 @implementation SettingsWindowController {
     NSSwitch *_launchAtLogin;
     NSSwitch *_checkUpdates;
+    NSSwitch *_brightnessShortcuts;
 }
 
 + (instancetype)sharedController {
@@ -44,6 +47,7 @@ extern NSString * const CrisplineCheckForUpdatesKey;
     _launchAtLogin = [SettingsKit switchWithTarget:self action:@selector(toggleLogin:)];
     _checkUpdates = [SettingsKit switchWithTarget:self action:@selector(toggleUpdates:)];
     NSButton *checkNow = [NSButton buttonWithTitle:L(@"Check Now") target:self action:@selector(checkNow:)];
+    _brightnessShortcuts = [SettingsKit switchWithTarget:self action:@selector(toggleBrightnessShortcuts:)];
 
     NSArray<NSView *> *views = @[
         [SettingsKit headerWithTitle:@"Crispline" subtitle:L(@"Sharp HiDPI text on external displays")],
@@ -54,6 +58,18 @@ extern NSString * const CrisplineCheckForUpdatesKey;
             [SettingsKit rowWithTitle:L(@"Launch at login") subtitle:nil control:_launchAtLogin],
             [SettingsKit rowWithTitle:L(@"Check for updates automatically") subtitle:nil control:_checkUpdates],
             [SettingsKit rowWithTitle:[NSString stringWithFormat:L(@"Version %@"), version] subtitle:nil control:checkNow],
+        ]],
+
+        [SettingsKit sectionTitle:L(@"Brightness") symbol:@"sun.max.fill" color:[NSColor systemOrangeColor]],
+        [SettingsKit cardWithRows:@[
+            [SettingsKit rowWithTitle:L(@"Brightness keyboard shortcuts")
+                             subtitle:L(@"Change the brightness of the display under the pointer.")
+                              control:_brightnessShortcuts],
+            [SettingsKit rowWithTitle:L(@"Brighter") subtitle:nil control:[SettingsKit keycaps:@[@"⌃", @"⌥", @"⌘", @"↑"]]],
+            [SettingsKit rowWithTitle:L(@"Dimmer") subtitle:nil control:[SettingsKit keycaps:@[@"⌃", @"⌥", @"⌘", @"↓"]]],
+            [SettingsKit rowWithTitle:L(@"Most displays let Crispline change their real backlight and contrast (DDC/CI).")
+                             subtitle:L(@"Displays that don't, often on a Mac's built-in HDMI port, are dimmed in software instead. Software dimming can only make a display darker than its own setting.")
+                              control:nil],
         ]],
 
         [SettingsKit sectionTitle:L(@"How to Use") symbol:@"display" color:[NSColor systemBlueColor]],
@@ -75,6 +91,7 @@ extern NSString * const CrisplineCheckForUpdatesKey;
 - (void)refresh {
     _launchAtLogin.state = [SMAppService mainAppService].status == SMAppServiceStatusEnabled;
     _checkUpdates.state = [[NSUserDefaults standardUserDefaults] boolForKey:CrisplineCheckForUpdatesKey];
+    _brightnessShortcuts.state = [[NSUserDefaults standardUserDefaults] boolForKey:CrisplineBrightnessShortcutsKey];
 }
 
 - (void)showWindow:(id)sender {
@@ -98,6 +115,11 @@ extern NSString * const CrisplineCheckForUpdatesKey;
 
 - (void)toggleUpdates:(NSSwitch *)sender {
     [[NSUserDefaults standardUserDefaults] setBool:sender.state == NSControlStateValueOn forKey:CrisplineCheckForUpdatesKey];
+}
+
+- (void)toggleBrightnessShortcuts:(NSSwitch *)sender {
+    [[NSUserDefaults standardUserDefaults] setBool:sender.state == NSControlStateValueOn forKey:CrisplineBrightnessShortcutsKey];
+    [[NSNotificationCenter defaultCenter] postNotificationName:CrisplinePrefsDidChangeNotification object:nil];
 }
 
 - (void)checkNow:(id)sender { if (self.onCheckForUpdates) self.onCheckForUpdates(); }

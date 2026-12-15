@@ -52,3 +52,16 @@
 "You have the latest version (%@)." = "Bạn đang dùng bản mới nhất (%@).";
 "You have version %@. Download the new version from GitHub, then replace the app in your Applications folder." = "Bạn đang dùng bản %@. Hãy tải bản mới trên GitHub rồi thay app trong thư mục Ứng dụng.";
 "Your choice is remembered for each display." = "Lựa chọn được ghi nhớ cho từng màn hình.";
+
+/* Brightness */
+"Brighter" = "Sáng hơn";
+"Brightness keyboard shortcuts" = "Phím tắt độ sáng";
+"Brightness" = "Độ sáng";
+"Change the brightness of the display under the pointer." = "Đổi độ sáng của màn hình đang có con trỏ chuột.";
+"Contrast" = "Tương phản";
+"Dimmed in software: this display doesn't accept brightness commands" = "Làm tối bằng phần mềm: màn hình này không nhận lệnh chỉnh độ sáng";
+"Dimmer" = "Tối hơn";
+"Displays that don't, often on a Mac's built-in HDMI port, are dimmed in software instead. Software dimming can only make a display darker than its own setting." = "Màn hình không hỗ trợ (thường khi cắm vào cổng HDMI của Mac) sẽ được làm tối bằng phần mềm. Cách này chỉ làm màn hình tối hơn mức đang đặt trên chính màn hình.";
+"Most displays let Crispline change their real backlight and contrast (DDC/CI)." = "Hầu hết màn hình cho phép Crispline chỉnh đèn nền và tương phản thật (DDC/CI).";
+"Sharp text (HiDPI)" = "Chữ sắc nét (HiDPI)";
+"Software dimming" = "Làm tối bằng phần mềm";

@@ -26,6 +26,8 @@ clang -fobjc-arc -O2 -Wall \
     -framework Cocoa \
     -framework ServiceManagement \
     -framework CoreGraphics \
+    -framework IOKit \
+    -framework Carbon \
     -I"$PROJECT_DIR/src" \
     "$PROJECT_DIR"/src/*.m \
     -o "$MACOS_DIR/$APP_NAME"

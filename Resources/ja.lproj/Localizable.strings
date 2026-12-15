@@ -52,3 +52,16 @@
 "You have the latest version (%@)." = "最新バージョン（%@）を使用しています。";
 "You have version %@. Download the new version from GitHub, then replace the app in your Applications folder." = "現在のバージョンは %@ です。GitHub から新しいバージョンをダウンロードし、アプリケーションフォルダ内のアプリを置き換えてください。";
 "Your choice is remembered for each display." = "選択はディスプレイごとに記憶されます。";
+
+/* Brightness */
+"Brighter" = "明るく";
+"Brightness keyboard shortcuts" = "明るさのキーボードショートカット";
+"Brightness" = "明るさ";
+"Change the brightness of the display under the pointer." = "ポインタがあるディスプレイの明るさを変更します。";
+"Contrast" = "コントラスト";
+"Dimmed in software: this display doesn't accept brightness commands" = "ソフトウェアで暗くしています：このディスプレイは明るさの命令を受け付けません";
+"Dimmer" = "暗く";
+"Displays that don't, often on a Mac's built-in HDMI port, are dimmed in software instead. Software dimming can only make a display darker than its own setting." = "対応しないディスプレイ（Mac の HDMI ポートに多い）はソフトウェアで暗くします。この方法ではディスプレイ本体の設定より暗くすることしかできません。";
+"Most displays let Crispline change their real backlight and contrast (DDC/CI)." = "ほとんどのディスプレイでは、Crispline が本体のバックライトとコントラストを変更できます（DDC/CI）。";
+"Sharp text (HiDPI)" = "くっきりした文字（HiDPI）";
+"Software dimming" = "ソフトウェア調光";

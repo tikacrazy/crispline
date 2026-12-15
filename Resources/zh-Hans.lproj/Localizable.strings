@@ -52,3 +52,16 @@
 "You have the latest version (%@)." = "你使用的是最新版本（%@）。";
 "You have version %@. Download the new version from GitHub, then replace the app in your Applications folder." = "你的版本为 %@。请从 GitHub 下载新版本，然后替换“应用程序”文件夹中的 App。";
 "Your choice is remembered for each display." = "每台显示器都会记住你的选择。";
+
+/* Brightness */
+"Brighter" = "调亮";
+"Brightness keyboard shortcuts" = "亮度键盘快捷键";
+"Brightness" = "亮度";
+"Change the brightness of the display under the pointer." = "调整指针所在显示器的亮度。";
+"Contrast" = "对比度";
+"Dimmed in software: this display doesn't accept brightness commands" = "软件调暗：此显示器不接受亮度命令";
+"Dimmer" = "调暗";
+"Displays that don't, often on a Mac's built-in HDMI port, are dimmed in software instead. Software dimming can only make a display darker than its own setting." = "不支持的显示器（常见于 Mac 的 HDMI 端口）会用软件调暗。这种方式只能让显示器比其自身设置更暗。";
+"Most displays let Crispline change their real backlight and contrast (DDC/CI)." = "大多数显示器允许 Crispline 调整其真实背光和对比度（DDC/CI）。";
+"Sharp text (HiDPI)" = "清晰文字（HiDPI）";
+"Software dimming" = "软件调暗";

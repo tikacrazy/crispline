@@ -52,3 +52,16 @@
 "You have the latest version (%@)." = "Tienes la versión más reciente (%@).";
 "You have version %@. Download the new version from GitHub, then replace the app in your Applications folder." = "Tienes la versión %@. Descarga la nueva versión desde GitHub y reemplaza la app en tu carpeta Aplicaciones.";
 "Your choice is remembered for each display." = "Tu elección se recuerda para cada pantalla.";
+
+/* Brightness */
+"Brighter" = "Más brillo";
+"Brightness keyboard shortcuts" = "Atajos de teclado de brillo";
+"Brightness" = "Brillo";
+"Change the brightness of the display under the pointer." = "Cambia el brillo de la pantalla donde está el puntero.";
+"Contrast" = "Contraste";
+"Dimmed in software: this display doesn't accept brightness commands" = "Atenuado por software: esta pantalla no acepta órdenes de brillo";
+"Dimmer" = "Menos brillo";
+"Displays that don't, often on a Mac's built-in HDMI port, are dimmed in software instead. Software dimming can only make a display darker than its own setting." = "Las que no, a menudo en el puerto HDMI del Mac, se atenúan por software. Así solo se puede oscurecer la pantalla respecto a su propio ajuste.";
+"Most displays let Crispline change their real backlight and contrast (DDC/CI)." = "La mayoría de las pantallas permiten a Crispline cambiar su retroiluminación y contraste reales (DDC/CI).";
+"Sharp text (HiDPI)" = "Texto nítido (HiDPI)";
+"Software dimming" = "Atenuación por software";
